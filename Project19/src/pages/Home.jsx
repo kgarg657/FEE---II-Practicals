@@ -4,28 +4,30 @@ import ShowCard from "../components/ShowCard";
 
 function Home({ favourites, addFavourite }) {
 
-  const [shows, setShows] = useState([]);
+  const [shows, setShows] = useState({});
 
   useEffect(() => {
 
     async function getShows() {
 
+      const apiurl = import.meta.env.VITE_API_URL;
+
       const categories = ["drama", "comedy", "thriller", "fantasy"];
 
       const requests = categories.map(category =>
-        fetch(`https://api.tvmaze.com/search/shows?q=${category}`)
+        fetch(`${apiurl}/search/shows?q=${category}`)
           .then(res => res.json())
       );
+
       const results = await Promise.all(requests);
 
-      const allShows = results.flat().map(item => item.show);
-yb
-      const uniqueShows = allShows.filter(
-        (show, index, self) =>
-          index === self.findIndex(item => item.id === show.id)
-      );
+      const data = {};
 
-      setShows(uniqueShows.slice(0, 16));
+      categories.forEach((category, index) => {
+        data[category] = results[index].map(item => item.show);
+      });
+
+      setShows(data);
     }
 
     getShows();
@@ -36,20 +38,34 @@ yb
     <div className="container">
 
       <h1>Recommended Shows</h1>
-      <p>Explore some shows you might like.</p>
+      <p>Explore shows from different genres.</p>
 
-      <div className="show-list">
+      {Object.keys(shows).map(category => (
 
-        {shows.map(show => (
-          <ShowCard
-            key={show.id}
-            show={show}
-            favourites={favourites}
-            addFavourite={addFavourite}
-          />
-        ))}
+        <div key={category}>
 
-      </div>
+          <h2 className="category-heading">
+            {category}
+          </h2>
+
+          <div className="show-list">
+
+            {shows[category].slice(0, 5).map(show => (
+
+              <ShowCard
+                key={show.id}
+                show={show}
+                favourites={favourites}
+                addFavourite={addFavourite}
+              />
+
+            ))}
+
+          </div>
+
+        </div>
+
+      ))}
 
     </div>
   );

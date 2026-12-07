@@ -3,7 +3,7 @@ import { useState } from "react";
 import ShowCard from "../components/ShowCard";
 
 function Search({ favourites, addFavourite }) {
-
+    const apiurl = import.meta.env.VITE_API_URL;
   const [query, setQuery] = useState("");
   const [shows, setShows] = useState([]);
 
@@ -14,7 +14,7 @@ function Search({ favourites, addFavourite }) {
     }
 
     const response = await fetch(
-      `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`
+      `${apiurl}/search/shows?q=${encodeURIComponent(query)}`
     );
 
     const data = await response.json();
